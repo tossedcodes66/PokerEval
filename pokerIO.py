@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from decision import RemainingProfitableCall
 
 @dataclass(frozen=True)
 class Card:
@@ -77,7 +78,7 @@ def inputHoleCard():
     hole_cards = []
 
     while len(hole_cards) < 2:
-        text = input(f"Enter card {len(hole_cards) + 1} (eg. AS, 10H, KD): ")
+        text = input(f"Enter hole card {len(hole_cards) + 1} (eg. AS, 10H, KD): ")
 
         try:
             card = ParseCard(text)
@@ -180,3 +181,135 @@ def inputNumPlayers():
 
         except ValueError:
             print("Please enter a valid number")
+
+#This function allows us to input the bank amount
+def inputBank():
+
+    while True:
+        try:
+            bank = int(input("Enter bank amount: "))
+
+            if bank > 0:
+                return bank
+
+            print("Must be a positive amount")
+
+        except ValueError:
+            print("Please enter a valid bank amount")
+
+#This function allows us to input the stack
+def inputStack(bank):
+
+    while True:
+        try:
+            stack = int(input("Enter stack amount: "))
+
+            if stack > 0 and stack <= bank:
+                return stack
+
+            print("Must be a postive amount")
+
+        except ValueError:
+            print("Please enter a valid stack amount")
+
+#This function allows us to input the call amount for each bet
+def inputCallAmount(stack):
+
+    while True:
+        try:
+            call_amount = int(input("Enter call amount: "))
+
+            if 0 <= call_amount <= stack:
+                return call_amount
+
+            print("Must be a positive amount")
+
+        except ValueError:
+            print("Please enter a valid call")
+
+#This function allows us to input the pot ammount for each bet
+def inputPotSize():
+
+    while True:
+        try:
+            current_pot = int(input("Enter current pot size: "))
+
+            if current_pot > 0:
+                return current_pot
+
+            print("Must be a positive amount")
+
+        except ValueError:
+            print("Please enter a valid pot size")
+
+#Input player actions and output changes to bank, stack and risk amount
+def inputPlayerAction(
+        table, 
+        call_amount,  
+        equity,
+        current_pot):
+
+    stack = table[0]
+    risk_amount = table[1]
+    
+    try:
+        print(
+            "\nEnter your action:\n"
+            "(1) Call/Check\n"
+            "(2) Raise\n"
+            "(3) Fold"
+        )
+
+        choice = int(input("Enter choice 1-3: "))
+
+        #Player chooses to call/check
+
+        if choice == 1:
+            if call_amount == 0:
+                print("===Check===")
+
+                return [stack, risk_amount]
+
+            return stack - call_amount, risk_amount
+
+        #Player chooses to raise
+
+        if choice == 2:
+            max_call = RemainingProfitableCall(equity, current_pot, risk_amount)
+
+            print(f"Maximum profitable bet: {max_call}")
+
+            try:
+                bet = int(input("Enter bet amount: "))
+
+                if bet <= stack:
+                    return stack - bet
+
+                print("Must be less than or equal to stack")
+
+            except ValueError:
+                print("Enter a valid bet size")
+
+        #Player chooses to fold
+
+        if choice == 3:
+            print("FOLD T_T")
+
+            return stack - risk_amount
+
+    except ValueError:
+        print("Please enter a valid choice")
+
+#Output bank and stack for confirmation
+
+def outputBankStack(bank, stack):
+
+    print(f"Bank: {bank}")
+    print(f"Stack: {stack}")
+
+#Output stack and risk amount
+
+def outputStackRisk(table):
+
+    print(f"Stack: {table[0]}")
+    print(f"Risk amount: {table[1]}")
