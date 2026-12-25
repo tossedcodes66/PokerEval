@@ -1,12 +1,13 @@
-import math
 import unittest
+from unittest.mock import patch
 
-from Evaluation.decision import (
+from decision import (
     CallEV,
     PotOdds,
     MaxProfitableRaise,
 )
-from Evaluation.pokerMC_multi import MonteCarloEquityMulti
+
+from pokerMC_multi import MonteCarloEquityMulti
 
 
 class TestDecision(unittest.TestCase):
@@ -37,7 +38,7 @@ class TestDecision(unittest.TestCase):
                 self.assertAlmostEqual(result, expected)
 
     def test_max_profitable_raise(self):
-        # Raise means additional chips beyond the calling cost.
+        # Raise is additional chips beyond the call.
         cases = [
             (0.4, 400, 50, 1000, 650),
             (0.6, 400, 50, 1000, 950),
@@ -58,6 +59,7 @@ class TestDecision(unittest.TestCase):
                 result = MaxProfitableRaise(
                     equity, pot, call, stack
                 )
+
                 self.assertEqual(result, expected)
                 self.assertIsInstance(result, int)
 
@@ -67,7 +69,7 @@ class TestDecision(unittest.TestCase):
         call = 50
         stack = 1000
 
-        max_raise = MaxProfitableRaise(
+        result = MaxProfitableRaise(
             equity, pot, call, stack
         )
 
@@ -79,24 +81,20 @@ class TestDecision(unittest.TestCase):
             )
 
         self.assertGreaterEqual(
-            raise_ev(max_raise), -1e-9
+            raise_ev(result), -1e-9
         )
+
         self.assertLess(
-            raise_ev(max_raise + 1), 0
+            raise_ev(result + 1), 0
         )
 
     def test_raise_respects_stack(self):
-        equity = 0.6
-        pot = 400
-        call = 50
-        stack = 200
-
         result = MaxProfitableRaise(
-            equity, pot, call, stack
+            0.6, 400, 50, 200
         )
 
         self.assertEqual(result, 150)
-        self.assertLessEqual(result + call, stack)
+        self.assertLessEqual(result + 50, 200)
 
     def test_invalid_raise_inputs(self):
         cases = [
@@ -116,7 +114,95 @@ class TestDecision(unittest.TestCase):
                     MaxProfitableRaise(*args)
 
 
+class FakeFuture:
+
+    def __init__(self, result):
+        self._result = result
+
+    def result(self):
+        return self._result
+
+
+class FakeExecutor:
+
+    submitted_tasks = []
+
+    def __init__(self, max_workers):
+        self.max_workers = max_workers
+
+    def __enter__(self):
+        FakeExecutor.submitted_tasks = []
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return False
+
+    def submit(self, function, *args):
+        FakeExecutor.submitted_tasks.append(args)
+
+        simulations = args[3]
+
+        # Pretend every simulation contributes 0.4 equity.
+        return FakeFuture(simulations * 0.4)
+
+
 class TestMonteCarloMulti(unittest.TestCase):
+
+    def test_simulation_distribution(self):
+        with patch(
+            "pokerMC_multi.ProcessPoolExecutor",
+            FakeExecutor
+        ):
+            result = MonteCarloEquityMulti(
+                known_cards=[],
+                remaining_deck=[],
+                num_player=2,
+                num_simulations=10,
+                workers=3,
+            )
+
+        counts = [
+            task[3]
+            for task in FakeExecutor.submitted_tasks
+        ]
+
+        self.assertEqual(counts, [4, 3, 3])
+        self.assertEqual(sum(counts), 10)
+        self.assertAlmostEqual(result, 0.4)
+
+    def test_equal_distribution(self):
+        with patch(
+            "pokerMC_multi.ProcessPoolExecutor",
+            FakeExecutor
+        ):
+            result = MonteCarloEquityMulti(
+                [], [], 2, 12, workers=4
+            )
+
+        counts = [
+            task[3]
+            for task in FakeExecutor.submitted_tasks
+        ]
+
+        self.assertEqual(counts, [3, 3, 3, 3])
+        self.assertAlmostEqual(result, 0.4)
+
+    def test_single_worker(self):
+        with patch(
+            "pokerMC_multi.ProcessPoolExecutor",
+            FakeExecutor
+        ):
+            result = MonteCarloEquityMulti(
+                [], [], 2, 10, workers=1
+            )
+
+        counts = [
+            task[3]
+            for task in FakeExecutor.submitted_tasks
+        ]
+
+        self.assertEqual(counts, [10])
+        self.assertAlmostEqual(result, 0.4)
 
     def test_zero_simulations(self):
         with self.assertRaises(ValueError):
