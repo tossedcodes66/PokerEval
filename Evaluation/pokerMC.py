@@ -1,5 +1,5 @@
 import random
-from score import EvalStrength
+from Evaluation.score import EvalStrength
 
 def MonteCarloBatch(
         known_cards,

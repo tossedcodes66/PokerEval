@@ -1,8 +1,8 @@
 import time
 import os
 
-from pokerIO import CreateDeck, ParseCard
-from pokerMC_multi import MonteCarloEquityMulti
+from PokerIO.deckIO import CreateDeck, ParseCard
+from Evaluation.pokerMC_multi import MonteCarloEquityMulti
 
 
 def benchmark(

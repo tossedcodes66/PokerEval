@@ -3,14 +3,21 @@
 import time
 import os
 
-from pokerIO import CreateDeck, ParseCard
-from pokerMC_multi import MonteCarloEquityMulti
+from PokerIO.deckIO import CreateDeck, ParseCard
+from Evaluation.pokerMC_multi import MonteCarloEquityMulti
 
 
 
 MIN_CALIBRATION_TIME = 2.0
 MAX_CALIBRATION_TIME = 5.0
 
+def CountWorkers():
+
+    workers = os.cpu_count() or 1
+
+    print(f"Workers available: {workers}")
+
+    return workers
 
 def CalibrateThroughput(
         known_cards,

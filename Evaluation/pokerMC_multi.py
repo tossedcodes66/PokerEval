@@ -1,4 +1,4 @@
-from pokerMC import MonteCarloBatch
+from Evaluation.pokerMC import MonteCarloBatch
 
 from concurrent.futures import ProcessPoolExecutor
 
