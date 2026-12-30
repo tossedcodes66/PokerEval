@@ -126,3 +126,12 @@ def OpponentRaised():
             return False
 
         print("Invalid input. Please enter y or n.")
+
+def allOpponentsFolded():
+    while True:
+        answer = input("Did all opponents fold? (y/n): ").strip().lower()
+
+        if answer in ("y", "yes"):
+            return True
+        if answer in ("n", "no"):
+            return False

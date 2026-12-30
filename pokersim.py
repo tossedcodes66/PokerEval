@@ -21,7 +21,11 @@ from StackIO import(
     inputPotSize
 )
 
-from actionIO import PlayerAction, OpponentRaised
+from actionIO import(
+    PlayerAction, 
+    OpponentRaised, 
+    allOpponentsFolded
+)
 
 from decision import(
     CallEV,
@@ -68,7 +72,7 @@ def Computation(
 
     #Print computations
     print(f"\nCurrent pot: {current_pot}\n")
-    print(f"Equity: {equity:2%}")
+    print(f"Equity: {equity:.2%}")
     print(f"Pot odds: {pot_odds}")
     print(f"Expected value: {expected_value}")
 
@@ -147,6 +151,9 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                 opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
+                    if allOpponentsFolded():
+                        return inputWinnings(stack)
+                    
                     count += 1
 
         #Flop street
@@ -192,6 +199,9 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                 opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
+                    if allOpponentsFolded():
+                        return inputWinnings(stack)
+                    
                     count += 1
 
         if street == "TURN":
@@ -234,6 +244,9 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                 opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
+                    if allOpponentsFolded():
+                        return inputWinnings(stack)
+                    
                     count += 1
                     break
 
@@ -277,6 +290,9 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                 opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
+                    if allOpponentsFolded():
+                        return inputWinnings(stack)
+                    
                     count += 1
 
     return inputWinnings(stack)
