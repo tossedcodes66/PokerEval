@@ -43,7 +43,7 @@ def inputCallAmount(stack):
         except ValueError:
             print("Please enter a valid call")
 
-#This function allows us to input the pot ammount for each bet
+#This function allows us to input the pot amount for each bet
 def inputPotSize():
 
     while True:

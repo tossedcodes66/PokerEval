@@ -47,7 +47,7 @@ def inputRaise(available_raise):
             print("Please enter a valid integer.")
 
 
-def PlayerAction(stack,bet_ammount, calling_cost, equity, current_pot):
+def PlayerAction(stack,bet_amount, calling_cost, equity, current_pot):
     if calling_cost < 0:
         raise ValueError("Calling cost cannot be negative.")
 
@@ -56,7 +56,7 @@ def PlayerAction(stack,bet_ammount, calling_cost, equity, current_pot):
 
     print(
         f"\nStack: {stack}\n"
-        f"Current bet ammount: {bet_ammount}\n"
+        f"Current bet amount: {bet_amount}\n"
         f"Calling cost: {calling_cost}\n"
     )
 
@@ -67,17 +67,17 @@ def PlayerAction(stack,bet_ammount, calling_cost, equity, current_pot):
         if action == "CALL/CHECK":
             if calling_cost == 0:
                 print("\nYou check.")
-                return stack,bet_ammount, action
+                return stack,bet_amount, action
 
             if calling_cost > stack:
                 print("\nInsufficient stack to call.")
                 continue
 
             stack -= calling_cost
-            bet_ammount += calling_cost
+            bet_amount += calling_cost
 
             print(f"\nYou call {calling_cost}.")
-            return stack,bet_ammount, action
+            return stack,bet_amount, action
 
         if action == "RAISE":
             if calling_cost >= stack:
@@ -103,18 +103,18 @@ def PlayerAction(stack,bet_ammount, calling_cost, equity, current_pot):
             total_cost = calling_cost + actual_raise
 
             stack -= total_cost
-            bet_ammount += total_cost
+            bet_amount += total_cost
 
             print(
                 f"\nYou call {calling_cost} and "
                 f"raise an additional {actual_raise}."
             )
 
-            return stack,bet_ammount, action
+            return stack,bet_amount, action
 
         if action == "FOLD":
             print("\nYou fold.")
-            return stack,bet_ammount, action
+            return stack,bet_amount, action
 
 def OpponentRaised():
     while True:

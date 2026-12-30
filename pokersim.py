@@ -103,7 +103,7 @@ def GameLogic(stack, target_seconds, sim_count, workers):
     count = 0
 
     deck = CreateDeck()
-    bet_ammount = 0
+    bet_amount = 0
 
     while count <= 3:
 
@@ -132,9 +132,9 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     calling_cost
                 )
 
-                stack, bet_ammount, action = PlayerAction(
+                stack, bet_amount, action = PlayerAction(
                     stack,
-                    bet_ammount,
+                    bet_amount,
                     calling_cost,
                     equity,
                     current_pot
@@ -142,7 +142,7 @@ def GameLogic(stack, target_seconds, sim_count, workers):
 
                 print(
                     f"\nStack: {stack}\n"
-                    f"Bet ammount: {bet_ammount}"
+                    f"Bet amount: {bet_amount}"
                     )
 
                 if action == "FOLD":
@@ -185,9 +185,9 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     calling_cost
                 )
 
-                stack, bet_ammount, action = PlayerAction(
+                stack, bet_amount, action = PlayerAction(
                     stack,
-                    bet_ammount,
+                    bet_amount,
                     calling_cost,
                     equity,
                     current_pot
@@ -230,9 +230,9 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     calling_cost
                 )
 
-                stack, bet_ammount, action = PlayerAction(
+                stack, bet_amount, action = PlayerAction(
                     stack,
-                    bet_ammount,
+                    bet_amount,
                     calling_cost,
                     equity,
                     current_pot
@@ -276,9 +276,9 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     calling_cost
                 )
 
-                stack, bet_ammount, action = PlayerAction(
+                stack, bet_amount, action = PlayerAction(
                     stack,
-                    bet_ammount,
+                    bet_amount,
                     calling_cost,
                     equity,
                     current_pot
