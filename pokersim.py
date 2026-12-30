@@ -74,6 +74,19 @@ def Computation(
 
     return num_players, current_pot, equity
 
+def inputWinnings(stack):
+    while True:
+        try:
+            winnings = int(input("Chips won this hand (0 if you lost): "))
+
+            if winnings >= 0:
+                return stack + winnings
+
+            print("Must be 0 or more")
+
+        except ValueError:
+            print("Please enter a valid number")  
+
 STREET = {
     0: "PREFLOP",
     1: "FLOP",
@@ -128,14 +141,13 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     f"Bet ammount: {bet_ammount}"
                     )
 
-                if action != "FOLD":
-                    opponent_raised = OpponentRaised()
+                if action == "FOLD":
+                    return stack
+                
+                opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
                     count += 1
-
-        if action == "FOLD":
-            return stack
 
         #Flop street
         if street == "FLOP":
@@ -174,8 +186,10 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     current_pot
                 )
 
-                if action != "FOLD":
-                    opponent_raised = OpponentRaised()
+                if action == "FOLD":
+                    return stack
+                
+                opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
                     count += 1
@@ -214,8 +228,10 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     current_pot
                 )
 
-                if action != "FOLD":
-                    opponent_raised = OpponentRaised()
+                if action == "FOLD":
+                    return stack
+                
+                opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
                     count += 1
@@ -255,13 +271,15 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     current_pot
                 )
 
-                if action != "FOLD":
-                    opponent_raised = OpponentRaised()
+                if action == "FOLD":
+                    return stack    
+                
+                opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
                     count += 1
 
-    return stack
+    return inputWinnings(stack)
 
 def ExitTable(bank, stack):
     while True:
