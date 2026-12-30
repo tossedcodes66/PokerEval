@@ -128,7 +128,8 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     f"Bet ammount: {bet_ammount}"
                     )
 
-                opponent_raised = OpponentRaised()
+                if action != "FOLD":
+                    opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
                     count += 1
@@ -173,7 +174,8 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     current_pot
                 )
 
-                opponent_raised = OpponentRaised()
+                if action != "FOLD":
+                    opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
                     count += 1
@@ -212,7 +214,8 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     current_pot
                 )
 
-                opponent_raised = OpponentRaised()
+                if action != "FOLD":
+                    opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
                     count += 1
@@ -252,7 +255,8 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     current_pot
                 )
 
-                opponent_raised = OpponentRaised()
+                if action != "FOLD":
+                    opponent_raised = OpponentRaised()
 
                 if opponent_raised == False:
                     count += 1
