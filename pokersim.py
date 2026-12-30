@@ -135,7 +135,7 @@ def GameLogic(stack, target_seconds, sim_count, workers):
                     count += 1
 
         if action == "FOLD":
-            break
+            return stack
 
         #Flop street
         if street == "FLOP":
