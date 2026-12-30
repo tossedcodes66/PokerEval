@@ -1,4 +1,4 @@
-from Evaluation.decision import RemainingProfitableCall
+from decision import MaxProfitableRaise
 
 ACTIONS = {
     1: "CALL/CHECK",
@@ -6,13 +6,12 @@ ACTIONS = {
     3: "FOLD"
 }
 
-#Input options for action
+
 def inputPlayerAction():
     while True:
-
         try:
             print(
-                "\nChoose your action choice:\n"
+                "Choose your action:\n"
                 "(1) Call/Check\n"
                 "(2) Raise\n"
                 "(3) Fold"
@@ -20,62 +19,110 @@ def inputPlayerAction():
 
             choice = int(input("Enter your choice 1-3: "))
 
-            if 1 <= choice <= 3:
+            if choice in ACTIONS:
                 return choice
 
-        except ValueError as error:
             print("Please enter a valid choice from 1 to 3.")
 
-#How player action affects on table chips
-def PlayerAction(on_table, calling_cost, equity, current_pot):
-    stack = on_table[0]
-    bet_ammount = on_table[1]
+        except ValueError:
+            print("Please enter a valid integer.")
 
-    choice = inputPlayerAction()
-    action = ACTIONS[choice]
 
-    if action == "CALL/CHECK":
-
-        if calling_cost == 0:
-            print("You check.")
-
-            return [stack, bet_ammount]
-
-        bet_ammount += calling_cost
-
-        return [stack, bet_ammount]
-
-    if action == "RAISE":
-
-        maximum_raise = RemainingProfitableCall(equity, current_pot, bet_ammount)
-
-        print("You raise.")
-        print(f"Maximum profitable raise: {maximum_raise}")
-
-        actual_raise = inputRaise(stack)
-
-        bet_ammount += actual_raise
-
-        return [stack, bet_ammount]
-
-    if action == "FOLD":
-
-        print("You fold.")
-
-        return [stack, 0]
-
-#Function to input raise
-def inputRaise(stack):
-
+def inputRaise(available_raise):
     while True:
-
         try:
-            actual_raise = int(input("Enter raise to bet: "))
+            actual_raise = int(
+                input("Enter additional raise amount: ")
+            )
 
-            if actual_raise <= stack:
+            if 0 < actual_raise <= available_raise:
                 return actual_raise
 
-            print("The bet ammount cannot be more than the stack available. ")
+            print(
+                f"Raise must be between 1 and "
+                f"{available_raise}."
+            )
 
         except ValueError:
-            print("Please enter a valid raise.")
+            print("Please enter a valid integer.")
+
+
+def PlayerAction(stack,bet_ammount, calling_cost, equity, current_pot):
+    if calling_cost < 0:
+        raise ValueError("Calling cost cannot be negative.")
+
+    if calling_cost > stack:
+        print("Calling cost exceeds remaining stack.")
+
+    print(
+        f"\nStack: {stack}\n"
+        f"Current bet ammount: {bet_ammount}\n"
+        f"Calling cost: {calling_cost}\n"
+    )
+
+    while True:
+        choice = inputPlayerAction()
+        action = ACTIONS[choice]
+
+        if action == "CALL/CHECK":
+            if calling_cost == 0:
+                print("\nYou check.")
+                return stack,bet_ammount, action
+
+            if calling_cost > stack:
+                print("\nInsufficient stack to call.")
+                continue
+
+            stack -= calling_cost
+            bet_ammount += calling_cost
+
+            print(f"\nYou call {calling_cost}.")
+            return stack,bet_ammount, action
+
+        if action == "RAISE":
+            if calling_cost >= stack:
+                print("\nInsufficient stack to raise.")
+                continue
+
+            maximum_raise = MaxProfitableRaise(
+                equity,
+                current_pot,
+                calling_cost,
+                stack
+            )
+
+            available_raise = stack - calling_cost
+
+            print(
+                f"Maximum suggested raise under the "
+                f"EV model: {maximum_raise}"
+            )
+
+            actual_raise = inputRaise(available_raise)
+
+            total_cost = calling_cost + actual_raise
+
+            stack -= total_cost
+            bet_ammount += total_cost
+
+            print(
+                f"\nYou call {calling_cost} and "
+                f"raise an additional {actual_raise}."
+            )
+
+            return stack,bet_ammount, action
+
+        if action == "FOLD":
+            print("\nYou fold.")
+            return stack,bet_ammount, action
+
+def OpponentRaised():
+    while True:
+        answer = input("Did the opponent raise? (y/n): ").strip().lower()
+
+        if answer in ("y", "yes"):
+            return True
+        elif answer in ("n", "no"):
+            return False
+
+        print("Invalid input. Please enter y or n.")

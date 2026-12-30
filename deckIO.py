@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from Evaluation.decision import RemainingProfitableCall
 
 @dataclass(frozen=True)
 class Card:
@@ -174,10 +173,11 @@ def inputNumPlayers():
         try:
             players = int(input("Number of players: "))
 
-            if players >= 2:
+            if 2 <= players <= 23:
                 return players
 
-            print("Must be at least 2 players")
+            print("Number of players must be between 2 and 23")
 
         except ValueError:
             print("Please enter a valid number")
+

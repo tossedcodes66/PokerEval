@@ -1,4 +1,4 @@
-from Evaluation.pokerMC import MonteCarloBatch
+from pokerMC import MonteCarloBatch
 
 from concurrent.futures import ProcessPoolExecutor
 
@@ -8,15 +8,17 @@ def MonteCarloEquityMulti(
         remaining_deck,
         num_player,
         num_simulations,
-        workers=4):
+        workers=1):
+    
+    if not isinstance(num_simulations, int) or num_simulations <= 0:
+        raise ValueError("num_simulations must be a positive integer")
 
-    batch_size = (
-        num_simulations // workers
-    )
+    if not isinstance(workers, int) or workers <= 0:
+        raise ValueError("workers must be a positive integer")
 
-    remainder = (
-        num_simulations % workers
-    )
+
+    batch_size = num_simulations // workers
+    remainder = num_simulations % workers
 
     tasks = []
 
