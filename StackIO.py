@@ -57,10 +57,3 @@ def inputPotSize():
 
         except ValueError:
             print("Please enter a valid pot size")
-
-def outputTable(on_table):
-    stack = on_table[0]
-    bet_ammount = on_table[1]
-
-    print(f"Stack available: {stack}")
-    print(f"Bet ammount: {bet_ammount}")
